@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Recap 2026</title>
+  <meta name="description" content="Un archivo editorial interactivo con los momentos, fotos y notas que marcaron mi 2026." />
+
+  <!-- Open Graph (al subirlo a un dominio, cambia og:image por la URL absoluta https://tudominio.com/...) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Recap 2026" />
+  <meta property="og:description" content="Un archivo privado con recuerdos, fotos y notas del año." />
+  <meta property="og:image" content="assets/fotos/foto-1.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Pantalla de clave opcional al inicio (se activa en data.js -> RECAP_CONFIG.lock.enabled) -->
+  <div class="lock-screen" id="lockScreen" aria-hidden="true">
+    <div class="lock-card" id="lockCard" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+      <span class="kicker" id="lockKicker">Archivo privado</span>
+      <h1 class="display-title lock-title" id="lockTitle">Antes de entrar.</h1>
+      <p class="slide-subtitle lock-subtitle" id="lockSubtitle">Ingresa la clave para abrir el recap.</p>
+
+      <form class="lock-form" id="lockForm" novalidate>
+        <div class="lock-field">
+          <input
+            type="password"
+            id="lockInput"
+            placeholder="Clave secreta"
+            autocomplete="off"
+            aria-label="Clave de acceso"
+          />
+          <button
+            type="button"
+            class="lock-eye-btn"
+            id="lockToggleVis"
+            aria-label="Mostrar u ocultar clave"
+          >
+            <svg id="lockEyeOpen" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg id="lockEyeClosed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+          </button>
+        </div>
+        <p class="lock-error" id="lockError" hidden></p>
+        <p class="lock-hint" id="lockHint" hidden></p>
+        <button type="submit" class="btn-primary lock-submit" id="lockSubmit">Desbloquear</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Aviso inicial antes de comenzar (se configura en data.js -> RECAP_CONFIG.notice) -->
+  <div class="notice-screen" id="noticeScreen" aria-hidden="true">
+    <div class="notice-card" id="noticeCard" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" aria-describedby="noticeText">
+      <span class="kicker" id="noticeKicker">Antes de comenzar</span>
+      <h2 class="display-title notice-title" id="noticeTitle">Un aviso.</h2>
+      <p class="notice-text" id="noticeText">Presta atención a las cosas. Si no entiendes algo, por favor investiga<span class="accent-asterisk">*</span>.</p>
+      <button type="button" class="btn-primary notice-btn" id="noticeBtn">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Marco editorial principal -->
+  <div class="stage-outer">
+    <main class="app-shell">
+      <header class="hud-top">
+        <div class="progress-bar" id="progressBar" aria-label="Progreso del recap"></div>
+        <div class="hud-meta">
+          <div class="hud-brand">
+            <span class="hud-dot" aria-hidden="true"></span>
+            <span class="hud-year" id="hudYear">2026</span>
+            <span class="hud-sep" aria-hidden="true">/</span>
+            <span class="hud-edition" id="hudEdition">Archivo privado</span>
+          </div>
+          <div class="hud-right">
+            <span class="slide-counter" id="slideCounter">01 / 12</span>
+            <button
+              type="button"
+              class="hud-icon-btn"
+              id="pauseTimerBtn"
+              aria-pressed="false"
+              aria-label="Pausar o reanudar avance automático"
+              hidden
+            >
+              <svg id="timerPauseIcon" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+                <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+              </svg>
+              <svg id="timerPlayIcon" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" hidden>
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="slides-wrapper" id="slidesWrapper"></div>
+
+      <!-- Barra de navegación minimalista inferior -->
+      <footer class="dock-nav" id="dockNav" aria-label="Navegación del archivo">
+        <button type="button" class="dock-btn" id="prevSlideBtn" aria-label="Pantalla anterior">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span>Anterior</span>
+        </button>
+
+        <span class="dock-caption" id="dockCaption">Portada</span>
+
+        <button type="button" class="dock-btn accent" id="nextSlideBtn" aria-label="Siguiente pantalla">
+          <span id="nextSlideLabel">Siguiente</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Drawer para leer historia / ampliar foto o video del collage -->
+  <div class="drawer-layer" id="storyDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-top">
+        <span class="drawer-date" id="drawerDate"></span>
+        <button type="button" class="icon-close" id="drawerClose" aria-label="Cerrar historia">✕</button>
+      </div>
+      <div class="drawer-photo-wrap" id="drawerPhotoWrap" hidden>
+        <img id="drawerPhoto" src="" alt="" />
+        <video id="drawerVideo" controls playsinline webkit-playsinline preload="metadata" hidden></video>
+      </div>
+      <h2 class="drawer-title" id="drawerTitle"></h2>
+      <div class="drawer-story" id="drawerStory"></div>
+      <p class="drawer-dedication" id="drawerDedication"></p>
+    </section>
+  </div>
+
+  <!-- Easter egg secreto: 3 cartas cifradas -> contraseña -> slides + dedicatoria -->
+  <div class="modal-layer" id="secretModal" aria-hidden="true">
+    <div class="modal-backdrop" id="secretBackdrop"></div>
+    <section class="secret-card" id="secretCard" role="dialog" aria-modal="true" aria-labelledby="secretHeaderTitle">
+      <div class="secret-topbar">
+        <button type="button" class="secret-nav-btn" id="secretBackBtn" aria-label="Volver" hidden>← Volver</button>
+        <span class="secret-kicker" id="secretKicker">Archivo oculto · III</span>
+        <button type="button" class="icon-close secret-close-pos" id="secretClose" aria-label="Cerrar archivo secreto">✕</button>
+      </div>
+
+      <!-- VISTA 1: Selección de las 3 cartas -->
+      <div class="secret-view" id="secretCardsView">
+        <h2 class="secret-heading" id="secretHeaderTitle">Cartas reservadas.</h2>
+        <p class="secret-sub" id="secretHeaderSub">Elige una carta cifrada e ingresa su clave para revelar sus recuerdos.</p>
+
+        <div class="char-cards-grid" id="secretCardsGrid"></div>
+      </div>
+
+      <!-- VISTA 2: Contraseña de la carta seleccionada -->
+      <div class="secret-view" id="secretLockView" hidden>
+        <div class="secret-lock-preview">
+          <div class="secret-lock-avatar" id="secretLockAvatar">
+            <img id="secretLockImg" src="" alt="" />
+          </div>
+          <span class="secret-lock-badge" id="secretLockBadge">01</span>
+          <h2 class="secret-heading" id="secretLockName"></h2>
+          <p class="secret-lock-role" id="secretLockRole"></p>
+        </div>
+
+        <form class="secret-lock-form" id="secretLockForm" novalidate>
+          <div class="lock-field secret-lock-field">
+            <input
+              type="password"
+              id="secretLockInput"
+              placeholder="Clave de esta carta"
+              autocomplete="off"
+              aria-label="Clave de la carta"
+            />
+            <button
+              type="button"
+              class="lock-eye-btn"
+              id="secretLockToggleVis"
+              aria-label="Mostrar u ocultar clave"
+            >
+              <svg id="secretEyeOpen" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="secretEyeClosed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+          <p class="lock-error" id="secretLockError" hidden></p>
+          <p class="lock-hint" id="secretLockHint" hidden></p>
+          <button type="submit" class="btn-primary secret-submit-btn">Abrir carta</button>
+        </form>
+      </div>
+
+      <!-- VISTA 3: Slides de fotos/videos + dedicatoria -->
+      <div class="secret-view" id="secretViewerView" hidden>
+        <div class="secret-viewer-head">
+          <div class="secret-progress" id="secretProgress" aria-label="Progreso de la carta"></div>
+          <div class="secret-viewer-meta">
+            <span id="secretViewerName"></span>
+            <span id="secretViewerCounter">01 / 01</span>
+          </div>
+        </div>
+
+        <div class="secret-slide-stage" id="secretSlideStage"></div>
+
+        <button type="button" class="btn-primary secret-msg-btn" id="secretMessageBtn" hidden>Ver mensaje</button>
+      </div>
+
+      <!-- Panel superpuesto con dedicatoria(s) de la carta -->
+      <div class="secret-message-panel" id="secretMessagePanel" role="region" aria-label="Mensaje de la carta" hidden>
+        <div class="secret-message-scroll" id="secretMessageContent"></div>
+        <button type="button" class="btn-ghost secret-msg-close" id="secretMessageClose">Volver a los recuerdos</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
