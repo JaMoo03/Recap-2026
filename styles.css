@@ -866,16 +866,17 @@ button,
 
 /* ---- 07 · Timeline dinámico ---- */
 .slide-timeline {
-  justify-content: center;
+  justify-content: flex-start; /* antes estaba en center y aplastaba el riel */
 }
 
 .timeline-rail {
+  flex-shrink: 0;              /* evita que el riel se encoja en móvil */
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 18px;
-  padding: 6px 4px 10px;
+  padding: 6px 4px 12px;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
